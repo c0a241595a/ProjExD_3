@@ -164,6 +164,29 @@ class Score:
         self.img = self.fonto.render(f"スコア：{self.score}", True, self.color)
         screen.blit(self.img, self.rct)
 
+class Explosion:
+    """
+    爆発エフェクトに関するクラス
+    """
+    def __init__(self, bomb: Bomb):
+        """
+        爆発エフェクトのSurfaceを生成する
+        引数 bomb：爆発するBombインスタンス
+        """
+        img = pg.image.load("fig/explosion.gif")
+        self.imgs = [img, pg.transform.flip(img, True, True)]
+        self.rct = self.imgs[0].get_rect(center=bomb.rct.center)
+        self.life = 10  # 表示時間
+
+    def update(self, screen: pg.Surface):
+        """
+        lifeを減算し、画像を切り替えて爆発を表現する
+        """
+        self.life -= 1
+        if self.life > 0:
+            # lifeの値に応じて画像を切り替える
+            screen.blit(self.imgs[self.life % 2], self.rct)
+
 
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
@@ -178,6 +201,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
 
     beams = []  # ゲーム初期化時、ビームの空のリスト
+    explosions = [] # 爆発エフェクトを管理する空のリスト
     score = Score()  # Scoreインスタンスを生成
     clock = pg.time.Clock()
     tmr = 0
@@ -212,6 +236,8 @@ def main():
             for j, bomb in enumerate(bombs):
                 if beam is not None and bomb is not None:
                     if beam.rct.colliderect(bomb.rct):
+                        # 衝突した場所に爆発エフェクトを生成
+                        explosions.append(Explosion(bomb))
                         # 衝突したビームと爆弾をNoneにする
                         beams[i] = None
                         bombs[j] = None
@@ -228,6 +254,12 @@ def main():
             beam.update(screen)   
         for bomb in bombs:
             bomb.update(screen)
+
+        # 爆発エフェクトの更新と描画
+        explosions = [exp for exp in explosions if exp.life > 0]
+        for exp in explosions:
+             exp.update(screen)
+
         score.update(screen)  # スコアを描画
         pg.display.update()
         tmr += 1
