@@ -111,8 +111,8 @@ class Beam:
         
         # ビームの発射位置を計算
         self.rct = self.img.get_rect()
-        self.rct.centerx = bird.rct.centerx + bird.rct.width * self.vx / 5
-        self.rct.centery = bird.rct.centery + bird.rct.height * self.vy / 5
+        self.rct.centerx = bird.rct.centerx + bird.rct.width * self.vx / 5 #５で割ることで定期性位置にビームが発射される。
+        self.rct.centery = bird.rct.centery + bird.rct.height * self.vy / 5 #５で割ることで定期性位置にビームが発射される。
 
     def update(self, screen: pg.Surface):
         """
